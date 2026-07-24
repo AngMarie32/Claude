@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Free Agent Trader Academy</title>
+<style>
+  :root {
+    --bg: hsl(230, 55%, 12%);
+    --bg-2: hsl(228, 50%, 18%);
+    --card: hsl(228, 50%, 20%);
+    --card-hover: hsl(228, 50%, 24%);
+    --border: hsl(228, 35%, 30%);
+    --fg: hsl(0, 0%, 97%);
+    --muted: hsl(220, 30%, 78%);
+    --primary: hsl(45, 100%, 55%);
+    --primary-fg: hsl(230, 55%, 12%);
+    --accent: hsl(340, 85%, 60%);
+    --success: hsl(150, 75%, 48%);
+    --danger: hsl(0, 80%, 62%);
+    --warning: hsl(30, 100%, 55%);
+    --info: hsl(200, 90%, 60%);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif; min-height: 100vh; }
+  body {
+    background:
+      radial-gradient(ellipse at top left, hsl(340, 85%, 60%, 0.15), transparent 50%),
+      radial-gradient(ellipse at top right, hsl(45, 100%, 55%, 0.12), transparent 50%),
+      radial-gradient(ellipse at bottom, hsl(200, 90%, 60%, 0.1), transparent 60%),
+      var(--bg);
+  }
+  button { touch-action: manipulation; }
+  header {
+    padding: 20px 24px;
+    border-bottom: 3px dashed var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: linear-gradient(180deg, var(--bg-2), transparent);
+    position: relative; overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: grid; place-items: center; font-size: 26px;
+    box-shadow: 0 0 20px hsl(45, 100%, 55%, 0.5);
+    animation: badgeSpin 6s ease-in-out infinite;
+  }
+  @keyframes badgeSpin { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.06); } }
+  h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  .sub { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; }
+  .agent-tag {
+    padding: 8px 14px; border-radius: 999px; background: var(--card); border: 2px solid var(--primary);
+    font-size: 13px; color: var(--primary); font-weight: bold; cursor: pointer;
+  }
+
+  /* running cadet strip across the header — real animated character, not a static emoji */
+  .runner-strip { position: absolute; left: 0; right: 0; bottom: -2px; height: 34px; overflow: hidden; pointer-events: none; opacity: .9; }
+  .runner-strip .runner { position: absolute; bottom: 0; font-size: 26px; animation: runAcross 9s linear infinite; }
+  .runner-strip .runner.r2 { animation-delay: -4.5s; font-size: 20px; opacity: .7; }
+  .runner-strip .runner .legs { display: inline-block; animation: legBounce .28s steps(2) infinite; }
+  @keyframes runAcross { from { left: -40px; transform: scaleX(1); } 49% { transform: scaleX(1); } 50% { left: calc(100% + 40px); transform: scaleX(-1); } 99% { transform: scaleX(-1); } to { left: -40px; transform: scaleX(1); } }
+  @keyframes legBounce { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+
+  nav.tabs {
+    display: flex; overflow-x: auto; gap: 8px; padding: 12px 16px;
+    border-bottom: 2px solid var(--border); background: hsl(230, 55%, 10%);
+    scrollbar-width: thin; position: sticky; top: 0; z-index: 20;
+  }
+  .tab {
+    flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--card); color: var(--fg); cursor: pointer; font-size: 14px; font-weight: bold;
+    font-family: inherit; transition: transform .1s ease, background .2s ease;
+  }
+  .tab:hover { transform: translateY(-2px); background: var(--card-hover); }
+  .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  section.view { display: none; animation: fade .3s ease; }
+  section.view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .grid { display: grid; gap: 16px; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+  .card {
+    background: var(--card); border: 2px solid var(--border); border-radius: 18px;
+    padding: 18px; box-shadow: 0 6px 0 hsl(230, 55%, 8%);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .card .icon { font-size: 34px; margin-bottom: 8px; }
+  .card .icon.bob { animation: bob 2.2s ease-in-out infinite; display: inline-block; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-4deg); } }
+
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold;
+    text-transform: uppercase; letter-spacing: 1px; border: none; cursor: default;
+  }
+  .pill.primary { background: var(--primary); color: var(--primary-fg); }
+  .pill.accent { background: var(--accent); color: white; }
+  .pill.success { background: var(--success); color: hsl(230, 55%, 12%); }
+  .pill.info { background: var(--info); color: hsl(230, 55%, 12%); }
+  .pill.danger { background: var(--danger); color: white; }
+  .pill.muted { background: var(--border); color: var(--muted); }
+
+  .hero {
+    background: linear-gradient(135deg, hsl(228, 50%, 22%), hsl(340, 60%, 30%));
+    border: 3px solid var(--primary); border-radius: 24px; padding: 24px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .hero .mascot {
+    width: 100px; height: 100px; border-radius: 50%; background: var(--bg-2);
+    display: grid; place-items: center; font-size: 60px; border: 4px solid var(--primary);
+    flex-shrink: 0; animation: mascotBounce 2.4s ease-in-out infinite;
+  }
+  @keyframes mascotBounce { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+  .hero h2 { margin: 0 0 6px; font-size: 26px; }
+  .hero p { margin: 0; color: var(--muted); }
+
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .stat {
+    padding: 10px 14px; background: hsl(230, 55%, 10%); border-radius: 12px;
+    border: 2px solid var(--border); display: flex; flex-direction: column; gap: 2px; min-width: 84px;
+  }
+  .stat .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat .value { font-size: 20px; font-weight: bold; color: var(--primary); }
+  .stat.pulse .value { animation: pulseVal .4s ease; }
+  @keyframes pulseVal { 0% { transform: scale(1); } 40% { transform: scale(1.3); color: var(--success); } 100% { transform: scale(1); } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 14px;
+    background: var(--primary); color: var(--primary-fg); border: none; font-weight: bold;
+    font-family: inherit; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 hsl(45, 100%, 40%);
+    transition: transform .1s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 hsl(45, 100%, 40%); }
+  .btn.ghost { background: transparent; border: 2px solid var(--primary); color: var(--primary); box-shadow: none; }
+  .btn.small { padding: 8px 14px; font-size: 12px; border-radius: 10px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.danger { background: var(--danger); box-shadow: 0 4px 0 hsl(0,70%,42%); color: white; }
+  .btn.success { background: var(--success); box-shadow: 0 4px 0 hsl(150,70%,32%); color: hsl(230,55%,12%); }
+
+  .mission {
+    display: flex; align-items: center; gap: 14px; padding: 14px;
+    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+    margin-bottom: 12px; cursor: pointer; transition: background .15s ease;
+  }
+  .mission:hover { background: var(--card-hover); }
+  .mission .num {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--accent);
+    display: grid; place-items: center; font-weight: bold; color: white; flex-shrink: 0; font-size: 20px;
+  }
+  .mission .content { flex: 1; min-width: 0; }
+  .mission h4 { margin: 0 0 4px; font-size: 15px; }
+  .mission small { color: var(--muted); font-size: 12px; }
+
+  .progress {
+    height: 12px; background: hsl(230, 55%, 8%); border-radius: 999px; overflow: hidden;
+    border: 2px solid var(--border); margin-top: 6px;
+  }
+  .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width .4s ease; }
+
+  .coin { color: var(--primary); font-weight: bold; }
+
+  .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .trophy { text-align: center; padding: 14px; background: var(--card); border: 2px dashed var(--border); border-radius: 16px; }
+  .trophy.unlocked { border-style: solid; border-color: var(--primary); background: linear-gradient(180deg, hsl(45, 100%, 55%, 0.15), var(--card)); animation: trophyPop .4s ease; }
+  @keyframes trophyPop { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .trophy .em { font-size: 40px; }
+  .trophy.locked .em { filter: grayscale(1); opacity: 0.4; }
+  .trophy .name { font-size: 12px; margin-top: 6px; color: var(--muted); font-weight: bold; }
+  .trophy .desc { font-size: 10px; color: var(--muted); margin-top: 2px; opacity: .8; }
+
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 12px; border-top: 2px dashed var(--border); margin-top: 40px; }
+
+  /* ---- lessons ---- */
+  .lesson-card.locked { opacity: .55; }
+  .lesson-card .lesson-body { display: none; margin-top: 12px; border-top: 2px dashed var(--border); padding-top: 12px; }
+  .lesson-card.open .lesson-body { display: block; }
+  .quiz-q { margin-top: 10px; padding: 10px; background: hsl(230,55%,10%); border-radius: 12px; border: 2px solid var(--border); }
+  .quiz-q .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .quiz-opt { text-align: left; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; font-family: inherit; font-size: 13px; }
+  .quiz-opt:hover { background: var(--card-hover); }
+  .quiz-opt.correct { background: var(--success); color: hsl(230,55%,12%); border-color: var(--success); font-weight: bold; }
+  .quiz-opt.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+  .quiz-opt[disabled] { cursor: default; }
+
+  /* ---- games hub ---- */
+  .game-modal-backdrop { display: none; position: fixed; inset: 0; background: hsla(230,55%,6%,.85); z-index: 100; align-items: flex-start; justify-content: center; padding: 20px 12px; overflow-y: auto; }
+  .game-modal-backdrop.open { display: flex; }
+  .game-modal { background: var(--bg-2); border: 3px solid var(--primary); border-radius: 20px; padding: 18px; max-width: 640px; width: 100%; margin-top: 20px; }
+  .game-modal .gm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .game-modal h3 { margin: 0; }
+  .close-x { background: var(--danger); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; font-size: 16px; }
+
+  /* bubble pop */
+  #bubbleArena { position: relative; height: 340px; background: linear-gradient(180deg, hsl(200,60%,18%), hsl(230,55%,10%)); border-radius: 16px; overflow: hidden; border: 2px solid var(--border); touch-action: none; }
+  .bubble { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: 12px; cursor: pointer; user-select: none; animation: rise linear forwards; box-shadow: inset 0 -6px 10px rgba(0,0,0,.2), 0 2px 6px rgba(0,0,0,.3); }
+  .bubble.profit { background: radial-gradient(circle at 35% 30%, hsl(150,80%,65%), hsl(150,70%,42%)); color: hsl(230,55%,10%); }
+  .bubble.loss { background: radial-gradient(circle at 35% 30%, hsl(0,80%,72%), hsl(0,70%,48%)); color: white; }
+  @keyframes rise { from { transform: translateY(0); } to { transform: translateY(-360px); } }
+  .pop-fx { position: absolute; font-weight: bold; font-size: 16px; pointer-events: none; animation: popFx .6s ease forwards; }
+  @keyframes popFx { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-30px) scale(1.4); } }
+
+  /* safe cracker */
+  .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .dial { width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, hsl(45,60%,30%), hsl(230,55%,8%)); border: 6px solid var(--primary); display: grid; place-items: center; font-size: 42px; font-weight: bold; box-shadow: 0 0 30px hsla(45,100%,55%,.35); transition: transform .15s ease; }
+  .dial-controls { display: flex; gap: 10px; }
+  .digit-slots { display: flex; gap: 10px; }
+  .digit-slot { width: 44px; height: 54px; border-radius: 10px; background: hsl(230,55%,8%); border: 2px solid var(--border); display: grid; place-items: center; font-size: 22px; font-weight: bold; }
+  .digit-slot.locked { border-color: var(--success); color: var(--success); }
+
+  /* double agent */
+  .agent-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px; background: hsl(230,55%,10%); border-radius: 12px; border: 2px solid var(--border); }
+
+  /* market runner */
+  #runnerCanvas { width: 100%; max-width: 560px; height: 220px; display: block; background: linear-gradient(180deg, hsl(200,70%,22%), hsl(150,45%,20%)); border-radius: 16px; border: 2px solid var(--border); touch-action: none; }
+  .runner-controls { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+  .game-score-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* toast */
+  #toastWrap { position: fixed; top: 14px; right: 14px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--card); border: 2px solid var(--primary); color: var(--fg); padding: 10px 16px; border-radius: 12px; font-weight: bold; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,.4); animation: toastIn .25s ease, toastOut .3s ease 2.2s forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateX(30px); } }
+
+  @media (max-width: 600px) {
+    header { padding: 14px; }
+    h1 { font-size: 18px; }
+    .hero { padding: 16px; }
+    .hero .mascot { width: 72px; height: 72px; font-size: 42px; }
+    .hero h2 { font-size: 20px; }
+    main { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="badge">🕵️</div>
+      <div>
+        <h1>Free Agent Trader Academy</h1>
+        <div class="sub">Junior Ops • Cadet HQ</div>
+      </div>
+    </div>
+    <div class="agent-tag" id="agentTag">🎖️ Agent Fox • Level 1</div>
+    <div class="runner-strip"><span class="runner">🏃</span><span class="runner r2">🏃</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">🏠 HQ</button>
+    <button class="tab" data-tab="briefing">📡 Briefing</button>
+    <button class="tab" data-tab="curriculum">🎓 Training</button>
+    <button class="tab" data-tab="games">🎮 Games</button>
+    <button class="tab" data-tab="piggy">🐷 Piggy Bank</button>
+    <button class="tab" data-tab="shop">🛒 Trader Shop</button>
+    <button class="tab" data-tab="trophies">🏆 Trophies</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="view active" id="dashboard">
+      <div class="hero">
+        <div class="mascot">🦝</div>
+        <div style="flex:1; min-width: 200px;">
+          <h2>Welcome back, <span id="dashAgentName">Agent Fox</span>!</h2>
+          <p>Your handler Ranger Raccoon has missions ready for you.</p>
+          <div class="stats" id="dashStats"></div>
+        </div>
+      </div>
+
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="icon bob">📡</div>
+          <h3>Today's Briefing</h3>
+          <p>A brand new trading case is waiting. Solve it and earn coins!</p>
+          <div style="margin-top:12px;"><button class="btn" onclick="showTab('briefing')">Open Briefing</button></div>
+        </div>
+        <div class="card">
+          <div class="icon bob">🎮</div>
+          <h3>Play a Game</h3>
+          <p>Market Runner, Bubble Pop, Safe Cracker, Double Agent — pick your challenge.</p>
+          <div style="margin-top:12px;"><button class="btn ghost" onclick="showTab('games')">Play Now</button></div>
+        </div>
+        <div class="card">
+          <div class="icon bob">🐷</div>
+          <h3>Piggy Bank</h3>
+          <p>Save your coins for cool trader gear in the Shop!</p>
+          <div style="margin-top:12px;"><button class="btn ghost" onclick="showTab('piggy')">Check Bank</button></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 24px;">🎯 Active Missions</h3>
+      <div id="missionList"></div>
+    </section>
+
+    <!-- BRIEFING -->
+    <section class="view" id="briefing">
+      <div class="hero">
+        <div class="mascot">📡</div>
+        <div>
+          <h2>Today's Trading Briefing</h2>
+          <p>Handler Ranger Raccoon has intel to share.</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="pill primary">Mission of the Day</span>
+        <h3 style="margin-top:10px;">Operation: Sneaky Stock Tip 🍪</h3>
+        <p>A shady email is promising kids "guaranteed riches" from a secret stock. Real spies know that's a trick! Play <b>Double Agent</b> in the Games tab to learn how to spot a scam versus real trading advice.</p>
+        <ul style="color: var(--muted); line-height: 1.7;">
+          <li>🕵️ Read the case file below</li>
+          <li>🔍 Learn the real spy-trader rule: if it sounds too good to be true, it is</li>
+          <li>🎮 Play Double Agent to practice spotting scams</li>
+          <li>🎉 Report back to Ranger Raccoon for coins</li>
+        </ul>
+        <button class="btn" onclick="openGame('agent')">Start Mission →</button>
+      </div>
+      <div class="grid cols-2" style="margin-top: 16px;">
+        <div class="card">
+          <span class="pill info">Word of the Day</span>
+          <h3 id="wordOfDayTitle">Diversify</h3>
+          <p id="wordOfDayDesc">A trader word that means "don't put all your coins in one place" — spread your money around so one bad trade can't wipe you out.</p>
+        </div>
+        <div class="card">
+          <span class="pill accent">Trader Tip</span>
+          <h3>Always Carry a Notebook</h3>
+          <p>Great trader-spies write down what they learn so they never forget an important lesson!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRICULUM -->
+    <section class="view" id="curriculum">
+      <h2>🎓 Training Academy</h2>
+      <p style="color: var(--muted);">Level up through six trading-spy phases. Read each briefing, then pass the quiz to unlock the next phase.</p>
+      <div class="grid cols-2" id="lessonGrid"></div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="view" id="games">
+      <h2>🎮 Trader Games Arcade</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="icon bob">🏃</div><h3>Market Runner</h3>
+          <p>Jump over bear-market obstacles and grab bull-market coins in this real running game!</p>
+          <div class="game-score-row"><span class="pill success" id="hs-runner">Best: 0</span></div>
+          <div style="margin-top:12px;"><button class="btn" onclick="openGame('runner')">Play</button></div>
+        </div>
+        <div class="card">
+          <div class="icon bob">🫧</div><h3>Bubble Pop: Buy the Dip</h3>
+          <p>Pop the green profit bubbles, dodge the red loss bubbles. Fast fingers win coins!</p>
+          <div class="game-score-row"><span class="pill success" id="hs-bubble">Best: 0</span></div>
+          <div style="margin-top:12px;"><button class="btn" onclick="openGame('bubble')">Play</button></div>
+        </div>
+        <div class="card">
+          <div class="icon bob">🔐</div><h3>Safe Cracker: Savings Vault</h3>
+          <p>Guess the 3-digit vault code using higher/lower clues. Patience pays off!</p>
+          <div class="game-score-row"><span class="pill success" id="hs-safe">Best: 0</span></div>
+          <div style="margin-top:12px;"><button class="btn" onclick="openGame('safe')">Play</button></div>
+        </div>
+        <div class="card">
+          <div class="icon bob">🕵️</div><h3>Double Agent: Spot the Scam</h3>
+          <p>Some tips are real trading wisdom. Some are sneaky scams. Can you tell the difference?</p>
+          <div class="game-score-row"><span class="pill success" id="hs-agent">Best: 0</span></div>
+          <div style="margin-top:12px;"><button class="btn" onclick="openGame('agent')">Play</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIGGY BANK -->
+    <section class="view" id="piggy">
+      <div class="hero">
+        <div class="mascot">🐷</div>
+        <div style="flex:1; min-width: 200px;">
+          <h2>Your Piggy Bank</h2>
+          <p>Save coins, set goals, and become a money master!</p>
+          <div class="stats" id="piggyStats"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎯 Savings Goal: <span id="goalName">Trader Backpack</span></h3>
+        <p id="goalDesc"></p>
+        <div class="progress"><span id="goalBar" style="width:0%;"></span></div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="addAllowance()">Do a Chore (+10 🪙)</button>
+          <button class="btn ghost" onclick="changeGoal()">Change Goal</button>
+        </div>
+      </div>
+      <div class="grid cols-3" style="margin-top: 16px;">
+        <div class="card"><div class="icon">💡</div><h3>Save First</h3><p>Great trader-spies save before they spend — pay yourself first!</p></div>
+        <div class="card"><div class="icon">📈</div><h3>Grow It</h3><p>The more you save, the bigger your bank grows over time — that's compounding!</p></div>
+        <div class="card"><div class="icon">🎁</div><h3>Spend Smart</h3><p>Save up for something awesome instead of lots of tiny things.</p></div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section class="view" id="shop">
+      <h2>🛒 Trader Shop</h2>
+      <p style="color: var(--muted);">Trade your coins for cool gear!</p>
+      <div class="grid cols-3" id="shopGrid"></div>
+    </section>
+
+    <!-- TROPHIES -->
+    <section class="view" id="trophies">
+      <h2>🏆 Trophy Case</h2>
+      <p style="color: var(--muted);">Earn trophies for completing missions and reaching goals.</p>
+      <div class="trophy-grid" id="trophyGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Free Agent Trader Academy • Junior Ops • For Cadets in Training 🕵️
+  </footer>
+
+  <!-- GAME MODAL -->
+  <div class="game-modal-backdrop" id="gameModalBackdrop">
+    <div class="game-modal">
+      <div class="gm-head">
+        <h3 id="gmTitle">Game</h3>
+        <button class="close-x" onclick="closeGame()">✕</button>
+      </div>
+      <div id="gmBody"></div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+
+<script>
+/* ============================== STATE ============================== */
+const DEFAULT_STATE = {
+  agentName: 'Agent Fox',
+  xp: 0,
+  coins: 50,
+  maxCoins: 50,
+  streak: 1,
+  lastPlayedDay: null,
+  goal: { name: 'Trader Backpack', amount: 500 },
+  owned: [],
+  lessonsComplete: {}, // { p1: true, ... }
+  missionsComplete: {}, // { m1: true, ... }
+  gamesWon: { runner: 0, bubble: 0, safe: 0, agent: 0 },
+  highScores: { runner: 0, bubble: 0, safe: 0, agent: 0 }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('fata_state_v1');
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+  } catch (e) { return structuredClone(DEFAULT_STATE); }
+}
+function saveState() { localStorage.setItem('fata_state_v1', JSON.stringify(state)); }
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function checkStreak() {
+  const today = todayStr();
+  if (state.lastPlayedDay === today) return;
+  if (state.lastPlayedDay) {
+    const prev = new Date(state.lastPlayedDay);
+    const diffDays = Math.round((new Date(today) - prev) / 86400000);
+    state.streak = diffDays === 1 ? state.streak + 1 : 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastPlayedDay = today;
+  saveState();
+}
+checkStreak();
+
+function toast(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function addXP(n) { state.xp += n; toast(`+${n} XP!`); saveState(); renderAll(); }
+function addCoins(n) {
+  state.coins = Math.max(0, state.coins + n);
+  if (state.coins > state.maxCoins) state.maxCoins = state.coins;
+  if (n > 0) toast(`+${n} 🪙 coins!`); else if (n < 0) toast(`${n} 🪙 coins`);
+  saveState(); renderAll();
+}
+function levelFromXP(xp) { return Math.max(1, Math.floor(xp / 150) + 1); }
+
+/* ============================== TABS ============================== */
+const tabs = document.querySelectorAll('.tab');
+const views = document.querySelectorAll('.view');
+function showTab(name) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  views.forEach(v => v.classList.toggle('active', v.id === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+/* ============================== LESSON DATA ============================== */
+const LESSONS = [
+  {
+    id: 'p1', phase: 'Phase 1', title: 'Rookie Recruit: What Is Trading?',
+    icon: '🧢',
+    body: `<p>Trading means <b>swapping something of value for something else you want</b>. Every time you use money to buy a toy, that's a trade! Traders learn to make smart trades instead of trades they'll regret.</p>`,
+    quiz: [
+      { q: 'What is a "trade"?', opts: ['Swapping something valuable for something you want', 'Losing all your money on purpose', 'A type of video game'], correct: 0 },
+      { q: 'A smart trader always...', opts: ['Trades without thinking', 'Thinks before trading', 'Trades everything at once'], correct: 1 },
+    ]
+  },
+  {
+    id: 'p2', phase: 'Phase 2', title: 'Codebreaker: What Is a Stock?',
+    icon: '🧩',
+    body: `<p>A <b>stock</b> is a tiny slice of a company — like owning one slice of a giant pizza. If the company does well, your slice can become worth more. If it does poorly, your slice can be worth less.</p>`,
+    quiz: [
+      { q: 'Owning a stock means you own...', opts: ['A whole company', 'A tiny piece of a company', 'Nothing at all'], correct: 1 },
+      { q: 'If a company does well, your stock slice usually...', opts: ['Disappears', 'Can become worth more', 'Turns into a coupon'], correct: 1 },
+    ]
+  },
+  {
+    id: 'p3', phase: 'Phase 3', title: 'Field Agent: Saving vs Spending',
+    icon: '💰',
+    body: `<p>Every coin you earn has two jobs it could do: get <b>saved</b> for later, or get <b>spent</b> now. Great trader-spies save first, then spend what's left — that way their piggy bank always grows.</p>`,
+    quiz: [
+      { q: 'What should you do with coins first?', opts: ['Spend them all immediately', 'Save some before spending', 'Hide them and forget about them'], correct: 1 },
+      { q: 'Saving before spending helps your piggy bank...', opts: ['Shrink', 'Stay exactly the same', 'Grow'], correct: 2 },
+    ]
+  },
+  {
+    id: 'p4', phase: 'Phase 4', title: 'Money Mission: What Is Investing?',
+    icon: '🌱',
+    body: `<p><b>Investing</b> means putting your money to work so it can grow over time, instead of just sitting still. It usually takes patience — like planting a seed and waiting for it to grow into a tree.</p>`,
+    quiz: [
+      { q: 'Investing means...', opts: ['Putting money to work so it can grow', 'Burying money in the yard', 'Spending money right away'], correct: 0 },
+      { q: 'Investing usually needs...', opts: ['Patience', 'Magic', 'Nothing at all'], correct: 0 },
+    ]
+  },
+  {
+    id: 'p5', phase: 'Phase 5', title: 'Master Spy: Diversification',
+    icon: '🧭',
+    body: `<p><b>Diversifying</b> means spreading your coins across different things instead of putting them all in one place. If one trade goes wrong, you don't lose everything — the other trades can still be okay.</p>`,
+    quiz: [
+      { q: 'Diversifying means...', opts: ['Putting all coins in one place', 'Spreading coins across different things', 'Never trading at all'], correct: 1 },
+      { q: 'Why is diversifying smart?', opts: ['It guarantees riches', 'One bad trade can\'t wipe you out', 'It makes trading illegal'], correct: 1 },
+    ]
+  },
+  {
+    id: 'p6', phase: 'Phase 6', title: 'Legend: Compound Growth',
+    icon: '🚀',
+    body: `<p><b>Compounding</b> is when your savings earn a little extra, and then that extra also starts earning more, like a snowball rolling downhill and getting bigger and bigger. The earlier you start saving, the bigger the snowball gets!</p>`,
+    quiz: [
+      { q: 'Compounding is like...', opts: ['A snowball getting bigger as it rolls', 'A balloon popping', 'A coin disappearing'], correct: 0 },
+      { q: 'Starting to save early means your snowball...', opts: ['Stays small forever', 'Has more time to grow big', 'Melts immediately'], correct: 1 },
+    ]
+  },
+];
+
+function isLessonUnlocked(idx) {
+  if (idx === 0) return true;
+  return !!state.lessonsComplete[LESSONS[idx-1].id];
+}
+
+function renderLessons() {
+  const grid = document.getElementById('lessonGrid');
+  grid.innerHTML = '';
+  LESSONS.forEach((lesson, idx) => {
+    const unlocked = isLessonUnlocked(idx);
+    const complete = !!state.lessonsComplete[lesson.id];
+    const card = document.createElement('div');
+    card.className = 'card lesson-card' + (unlocked ? '' : ' locked');
+    card.id = 'lesson-' + lesson.id;
+    card.innerHTML = `
+      <span class="pill ${complete ? 'success' : (unlocked ? 'primary' : 'muted')}">${lesson.phase}${complete ? ' ✓' : ''}</span>
+      <h3>${lesson.icon} ${lesson.title}</h3>
+      <p>${unlocked ? 'Tap to open the briefing and take the quiz.' : 'Locked — finish the previous phase first.'}</p>
+      <div class="progress"><span style="width:${complete ? 100 : 0}%;"></span></div>
+      <div class="lesson-body" id="lesson-body-${lesson.id}"></div>
+    `;
+    if (unlocked) {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.quiz-opt')) return;
+        toggleLesson(lesson.id);
+      });
+    }
+    grid.appendChild(card);
+  });
+}
+
+function toggleLesson(id) {
+  const card = document.getElementById('lesson-' + id);
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('open'));
+  if (wasOpen) return;
+  card.classList.add('open');
+  const lesson = LESSONS.find(l => l.id === id);
+  const bodyEl = document.getElementById('lesson-body-' + id);
+  const already = !!state.lessonsComplete[id];
+  bodyEl.innerHTML = lesson.body + (already
+    ? `<p><span class="pill success">Phase complete! ✓</span></p>`
+    : lesson.quiz.map((q, qi) => `
+      <div class="quiz-q" data-qi="${qi}">
+        <div><b>Q${qi+1}.</b> ${q.q}</div>
+        <div class="opts">
+          ${q.opts.map((o, oi) => `<button class="quiz-opt" data-lesson="${id}" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}
+        </div>
+      </div>
+    `).join(''));
+  if (!already) {
+    bodyEl.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', () => handleQuizAnswer(btn, lesson));
+    });
+  }
+}
+
+const lessonQuizState = {}; // { p1: { correctCount: 0 } }
+function handleQuizAnswer(btn, lesson) {
+  const qi = Number(btn.dataset.qi);
+  const oi = Number(btn.dataset.oi);
+  const q = lesson.quiz[qi];
+  const qBlock = btn.closest('.quiz-q');
+  qBlock.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  if (oi === q.correct) {
+    btn.classList.add('correct');
+    lessonQuizState[lesson.id] = lessonQuizState[lesson.id] || { correct: 0 };
+    lessonQuizState[lesson.id].correct++;
+    addXP(15);
+  } else {
+    btn.classList.add('wrong');
+    qBlock.querySelectorAll('.quiz-opt')[q.correct].classList.add('correct');
+  }
+  const progress = (lessonQuizState[lesson.id]?.correct || 0);
+  if (progress >= lesson.quiz.length && !state.lessonsComplete[lesson.id]) {
+    state.lessonsComplete[lesson.id] = true;
+    addCoins(40);
+    addXP(30);
+    toast(`🎓 ${lesson.phase} complete!`);
+    saveState();
+    setTimeout(renderAll, 350);
+  }
+}
+
+/* ============================== MISSIONS ============================== */
+const MISSIONS = [
+  { id: 'm1', title: 'The Case of the Falling Prices', desc: 'Puzzle • Pop 15 profit bubbles', xp: 50, check: () => state.gamesWon.bubble >= 1, action: () => openGame('bubble') },
+  { id: 'm2', title: 'Cipher Vault: Secret Savings Code', desc: 'Puzzle • Crack the safe', xp: 80, check: () => state.gamesWon.safe >= 1, action: () => openGame('safe') },
+  { id: 'm3', title: 'Stakeout at the Piggy Bank', desc: 'Goal • Save 200 coins', xp: 60, check: () => state.coins >= 200, action: () => showTab('piggy') },
+];
+
+function renderMissions() {
+  const wrap = document.getElementById('missionList');
+  wrap.innerHTML = '';
+  MISSIONS.forEach((m, i) => {
+    const done = m.check();
+    if (done && !state.missionsComplete[m.id]) {
+      state.missionsComplete[m.id] = true;
+      addXP(m.xp);
+      addCoins(20);
+      saveState();
+    }
+    const complete = !!state.missionsComplete[m.id];
+    const el = document.createElement('div');
+    el.className = 'mission';
+    el.innerHTML = `
+      <div class="num">${complete ? '✓' : i+1}</div>
+      <div class="content">
+        <h4>${m.title}</h4>
+        <small>${m.desc} • +${m.xp} XP</small>
+        <div class="progress"><span style="width:${complete ? 100 : 0}%;"></span></div>
+      </div>
+      <span class="pill ${complete ? 'success' : 'info'}">${complete ? 'Complete' : 'Go'}</span>
+    `;
+    el.addEventListener('click', () => { if (!complete) m.action(); });
+    wrap.appendChild(el);
+  });
+}
+
+/* ============================== SHOP ============================== */
+const SHOP_ITEMS = [
+  { id: 'shades', icon: '🕶️', name: 'Trader Shades', desc: 'See market trends in style.', cost: 120 },
+  { id: 'backpack', icon: '🎒', name: 'Trader Backpack', desc: 'Holds all your gadgets and snacks.', cost: 500 },
+  { id: 'walkie', icon: '📻', name: 'Walkie Talkie', desc: 'Talk to your handler from anywhere.', cost: 250 },
+  { id: 'flashlight', icon: '🔦', name: 'Sneak Flashlight', desc: 'Silent, sneaky, super bright.', cost: 180 },
+  { id: 'disguise', icon: '🎩', name: 'Disguise Kit', desc: 'Hats, mustaches, and glasses!', cost: 300 },
+  { id: 'compass', icon: '🧭', name: 'Trend Compass', desc: 'Never get lost in the market.', cost: 90 },
+];
+
+function renderShop() {
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const owned = state.owned.includes(item.id);
+    const afford = state.coins >= item.cost;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="icon">${item.icon}</div>
+      <h3>${item.name}</h3>
+      <p>${item.desc}</p>
+      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="pill primary">🪙 ${item.cost}</span>
+        <button class="btn small ${owned ? 'ghost' : ''}" ${owned ? 'disabled' : (afford ? '' : 'disabled')}>${owned ? 'Owned ✓' : (afford ? 'Buy' : 'Need coins')}</button>
+      </div>
+    `;
+    if (!owned) {
+      card.querySelector('button').addEventListener('click', () => buyItem(item));
+    }
+    grid.appendChild(card);
+  });
+}
+function buyItem(item) {
+  if (state.owned.includes(item.id) || state.coins < item.cost) return;
+  state.coins -= item.cost;
+  state.owned.push(item.id);
+  saveState();
+  toast(`🛍️ You got the ${item.name}!`);
+  renderAll();
+}
+
+/* ============================== PIGGY BANK ============================== */
+function addAllowance() { addCoins(10); addXP(5); }
+function changeGoal() {
+  const name = prompt('New savings goal name:', state.goal.name);
+  if (!name) return;
+  const amountRaw = prompt('Goal amount (coins):', state.goal.amount);
+  const amount = parseInt(amountRaw, 10);
+  if (!amount || amount <= 0) return;
+  state.goal = { name, amount };
+  saveState();
+  renderAll();
+}
+
+/* ============================== TROPHIES ============================== */
+const TROPHIES = [
+  { id: 't1', em: '🥇', name: 'First Mission', desc: 'Complete any mission', check: () => Object.keys(state.missionsComplete).length >= 1 },
+  { id: 't2', em: '🔥', name: '5-Day Streak', desc: 'Play 5 days in a row', check: () => state.streak >= 5 },
+  { id: 't3', em: '🧠', name: 'Codebreaker', desc: 'Finish Phase 2 training', check: () => !!state.lessonsComplete.p2 },
+  { id: 't4', em: '🐷', name: 'First 100 Coins', desc: 'Reach 100 coins ever', check: () => state.maxCoins >= 100 },
+  { id: 't5', em: '🕵️', name: 'Vault Cracker', desc: 'Win Safe Cracker', check: () => state.gamesWon.safe >= 1 },
+  { id: 't6', em: '🎓', name: 'Academy Grad', desc: 'Finish all 6 training phases', check: () => LESSONS.every(l => state.lessonsComplete[l.id]) },
+  { id: 't7', em: '💎', name: '1,000 Coins', desc: 'Reach 1,000 coins ever', check: () => state.maxCoins >= 1000 },
+  { id: 't8', em: '🌟', name: 'Master Spy', desc: 'Finish Phase 5 training', check: () => !!state.lessonsComplete.p5 },
+  { id: 't9', em: '🏅', name: 'Legend', desc: 'Unlock every other trophy', check: () => TROPHIES.slice(0,-1).every(t => t.check()) },
+];
+function renderTrophies() {
+  const grid = document.getElementById('trophyGrid');
+  grid.innerHTML = '';
+  TROPHIES.forEach(t => {
+    const unlocked = t.check();
+    const div = document.createElement('div');
+    div.className = 'trophy ' + (unlocked ? 'unlocked' : 'locked');
+    div.innerHTML = `<div class="em">${t.em}</div><div class="name">${t.name}</div><div class="desc">${t.desc}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* ============================== TOP-LEVEL RENDER ============================== */
+function renderAll() {
+  const level = levelFromXP(state.xp);
+  document.getElementById('agentTag').textContent = `🎖️ ${state.agentName} • Level ${level}`;
+  document.getElementById('dashAgentName').textContent = state.agentName;
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat"><span class="label">XP</span><span class="value">${state.xp.toLocaleString()}</span></div>
+    <div class="stat"><span class="label">Coins</span><span class="value">🪙 ${state.coins.toLocaleString()}</span></div>
+    <div class="stat"><span class="label">Streak</span><span class="value">🔥 ${state.streak} day${state.streak===1?'':'s'}</span></div>
+    <div class="stat"><span class="label">Rank</span><span class="value">${rankName(level)}</span></div>
+  `;
+  document.getElementById('piggyStats').innerHTML = `
+    <div class="stat"><span class="label">Balance</span><span class="value">🪙 ${state.coins.toLocaleString()}</span></div>
+    <div class="stat"><span class="label">Best Ever</span><span class="value">🪙 ${state.maxCoins.toLocaleString()}</span></div>
+    <div class="stat"><span class="label">Goal</span><span class="value">${state.goal.amount.toLocaleString()}</span></div>
+  `;
+  const pct = Math.min(100, Math.round((state.coins / state.goal.amount) * 100));
+  document.getElementById('goalName').textContent = state.goal.name;
+  document.getElementById('goalDesc').textContent = `${state.goal.amount} coins • You're ${pct}% of the way there!`;
+  document.getElementById('goalBar').style.width = pct + '%';
+
+  document.getElementById('hs-runner').textContent = 'Best: ' + state.highScores.runner;
+  document.getElementById('hs-bubble').textContent = 'Best: ' + state.highScores.bubble;
+  document.getElementById('hs-safe').textContent = 'Best: ' + (state.highScores.safe ? state.highScores.safe + ' tries' : '—');
+  document.getElementById('hs-agent').textContent = 'Best: ' + state.highScores.agent + '/5';
+
+  renderLessons();
+  renderMissions();
+  renderShop();
+  renderTrophies();
+}
+function rankName(level) {
+  if (level >= 10) return 'Legend';
+  if (level >= 7) return 'Master Spy';
+  if (level >= 5) return 'Field Agent';
+  if (level >= 3) return 'Codebreaker';
+  return 'Cadet';
+}
+
+/* ============================== GAME MODAL SHELL ============================== */
+const backdrop = document.getElementById('gameModalBackdrop');
+const gmTitle = document.getElementById('gmTitle');
+const gmBody = document.getElementById('gmBody');
+let activeGameCleanup = null;
+
+function openGame(kind) {
+  if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+  backdrop.classList.add('open');
+  if (kind === 'bubble') startBubbleGame();
+  else if (kind === 'safe') startSafeGame();
+  else if (kind === 'agent') startAgentGame();
+  else if (kind === 'runner') startRunnerGame();
+}
+function closeGame() {
+  backdrop.classList.remove('open');
+  if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+  gmBody.innerHTML = '';
+}
+backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeGame(); });
+
+/* ============================== GAME 1: BUBBLE POP ============================== */
+function startBubbleGame() {
+  gmTitle.textContent = '🫧 Bubble Pop: Buy the Dip';
+  gmBody.innerHTML = `
+    <p style="color:var(--muted); font-size:13px; margin-top:0;">Pop the <b style="color:var(--success)">green profit</b> bubbles. Avoid the <b style="color:var(--danger)">red loss</b> bubbles! 30 seconds on the clock.</p>
+    <div class="game-score-row">
+      <span class="pill primary" id="bScore">Score: 0</span>
+      <span class="pill info" id="bTime">Time: 30</span>
+    </div>
+    <div id="bubbleArena" style="margin-top:10px;"></div>
+    <div class="runner-controls">
+      <button class="btn" id="bStart">Start</button>
+    </div>
+  `;
+  const arena = document.getElementById('bubbleArena');
+  const scoreEl = document.getElementById('bScore');
+  const timeEl = document.getElementById('bTime');
+  let score = 0, timeLeft = 30, spawnTimer = null, clockTimer = null, running = false;
+
+  function spawnBubble() {
+    const isProfit = Math.random() < 0.65;
+    const b = document.createElement('div');
+    b.className = 'bubble ' + (isProfit ? 'profit' : 'loss');
+    b.textContent = isProfit ? '+$' : '−$';
+    const w = arena.clientWidth || 300;
+    b.style.left = Math.random() * (w - 56) + 'px';
+    b.style.bottom = '-60px';
+    const dur = 2.6 + Math.random() * 1.6;
+    b.style.animationDuration = dur + 's';
+    b.addEventListener('click', () => {
+      if (!running) return;
+      const fx = document.createElement('div');
+      fx.className = 'pop-fx';
+      fx.style.left = b.style.left;
+      fx.style.bottom = b.style.bottom;
+      fx.style.color = isProfit ? 'var(--success)' : 'var(--danger)';
+      fx.textContent = isProfit ? '+1' : '-1';
+      arena.appendChild(fx);
+      setTimeout(() => fx.remove(), 650);
+      score += isProfit ? 1 : -1;
+      scoreEl.textContent = 'Score: ' + score;
+      b.remove();
+    });
+    b.addEventListener('animationend', () => b.remove());
+    arena.appendChild(b);
+  }
+
+  document.getElementById('bStart').addEventListener('click', function start() {
+    if (running) return;
+    running = true;
+    score = 0; timeLeft = 30;
+    scoreEl.textContent = 'Score: 0';
+    timeEl.textContent = 'Time: 30';
+    arena.innerHTML = '';
+    this.textContent = 'Playing...';
+    this.disabled = true;
+    spawnTimer = setInterval(spawnBubble, 550);
+    clockTimer = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = 'Time: ' + timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  });
+
+  function endGame() {
+    running = false;
+    clearInterval(spawnTimer); clearInterval(clockTimer);
+    arena.innerHTML = `<div style="display:grid;place-items:center;height:100%;text-align:center;padding:20px;">
+      <div>
+        <div style="font-size:40px;">${score >= 10 ? '🏆' : '🎯'}</div>
+        <h3 style="margin:6px 0;">Final Score: ${score}</h3>
+        <p style="color:var(--muted);">Green bubbles = profit trades. Red bubbles = losing trades — a smart trader learns to avoid them!</p>
+      </div>
+    </div>`;
+    const startBtn = document.getElementById('bStart');
+    startBtn.disabled = false; startBtn.textContent = 'Play Again';
+    if (score > 0) {
+      state.gamesWon.bubble++;
+      addCoins(score * 3);
+      addXP(score * 2);
+    }
+    if (score > state.highScores.bubble) state.highScores.bubble = score;
+    saveState();
+    renderAll();
+  }
+
+  activeGameCleanup = () => { clearInterval(spawnTimer); clearInterval(clockTimer); };
+}
+
+/* ============================== GAME 2: SAFE CRACKER ============================== */
+function startSafeGame() {
+  gmTitle.textContent = '🔐 Safe Cracker: Savings Vault';
+  const code = [
+    Math.floor(Math.random()*10),
+    Math.floor(Math.random()*10),
+    Math.floor(Math.random()*10),
+  ];
+  let guesses = 0;
+  const maxGuesses = 10;
+  gmBody.innerHTML = `
+    <p style="color:var(--muted); font-size:13px; margin-top:0;">Guess the 3-digit vault code. After each guess you'll get a higher/lower clue for the total. You have ${maxGuesses} tries — patience pays off!</p>
+    <div class="dial-wrap">
+      <div class="digit-slots">
+        <div class="digit-slot" id="slot0">?</div>
+        <div class="digit-slot" id="slot1">?</div>
+        <div class="digit-slot" id="slot2">?</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="number" min="0" max="9" id="d0" style="width:50px;padding:8px;border-radius:8px;border:2px solid var(--border);background:var(--card);color:var(--fg);font-size:16px;text-align:center;" />
+        <input type="number" min="0" max="9" id="d1" style="width:50px;padding:8px;border-radius:8px;border:2px solid var(--border);background:var(--card);color:var(--fg);font-size:16px;text-align:center;" />
+        <input type="number" min="0" max="9" id="d2" style="width:50px;padding:8px;border-radius:8px;border:2px solid var(--border);background:var(--card);color:var(--fg);font-size:16px;text-align:center;" />
+        <button class="btn" id="guessBtn">Guess</button>
+      </div>
+      <div id="safeMsg" style="min-height:24px; font-weight:bold;"></div>
+      <div class="pill info" id="safeTries">Tries: 0 / ${maxGuesses}</div>
+    </div>
+  `;
+  const msg = document.getElementById('safeMsg');
+  const triesEl = document.getElementById('safeTries');
+  document.getElementById('guessBtn').addEventListener('click', () => {
+    const g = [0,1,2].map(i => {
+      const v = parseInt(document.getElementById('d'+i).value, 10);
+      return isNaN(v) ? -1 : Math.max(0, Math.min(9, v));
+    });
+    if (g.some(v => v < 0)) { msg.textContent = 'Enter all three digits!'; msg.style.color = 'var(--warning)'; return; }
+    guesses++;
+    triesEl.textContent = `Tries: ${guesses} / ${maxGuesses}`;
+    let correctCount = 0;
+    g.forEach((v, i) => {
+      const slot = document.getElementById('slot'+i);
+      if (v === code[i]) { slot.textContent = v; slot.classList.add('locked'); correctCount++; }
+      else { slot.textContent = '?'; slot.classList.remove('locked'); }
+    });
+    if (correctCount === 3) {
+      msg.style.color = 'var(--success)';
+      msg.textContent = `🎉 Vault cracked in ${guesses} tries!`;
+      document.getElementById('guessBtn').disabled = true;
+      state.gamesWon.safe++;
+      const reward = Math.max(20, 120 - guesses * 8);
+      addCoins(reward);
+      addXP(40);
+      if (!state.highScores.safe || guesses < state.highScores.safe) state.highScores.safe = guesses;
+      saveState(); renderAll();
+      return;
+    }
+    const gSum = g.reduce((a,b)=>a+b,0);
+    const codeSum = code.reduce((a,b)=>a+b,0);
+    if (guesses >= maxGuesses) {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = `Out of tries! The code was ${code.join('')}. Try again!`;
+      document.getElementById('guessBtn').disabled = true;
+      return;
+    }
+    msg.style.color = 'var(--info)';
+    msg.textContent = `${correctCount}/3 digits correct in the right spot. Your total is ${gSum < codeSum ? 'too low' : gSum > codeSum ? 'too high' : 'just right'} overall.`;
+  });
+  activeGameCleanup = null;
+}
+
+/* ============================== GAME 3: DOUBLE AGENT ============================== */
+const AGENT_QUESTIONS = [
+  { text: '"Send me $50 today and I\'ll double it by tomorrow, guaranteed!"', scam: true },
+  { text: '"Investing usually needs patience — it can take months or years to grow."', scam: false },
+  { text: '"This secret stock is 100% guaranteed to make you rich overnight!"', scam: true },
+  { text: '"Spread your savings across a few different goals instead of one big risky bet."', scam: false },
+  { text: '"Don\'t tell anyone, just trust me and send your allowance right now."', scam: true },
+  { text: '"It\'s smart to research before you decide to save or spend."', scam: false },
+  { text: '"You can get rich with zero risk — everyone always wins!"', scam: true },
+];
+function shuffle(arr) { const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function startAgentGame() {
+  gmTitle.textContent = '🕵️ Double Agent: Spot the Scam';
+  const qs = shuffle(AGENT_QUESTIONS).slice(0, 5);
+  let idx = 0, correct = 0;
+  gmBody.innerHTML = `<p style="color:var(--muted); font-size:13px; margin-top:0;">Is each tip <b>real trading wisdom</b> or a <b>sneaky scam</b>? Tap your answer.</p>
+    <div class="pill info" id="agentProgress">Question 1 / ${qs.length}</div>
+    <div id="agentBody"></div>`;
+  const body = document.getElementById('agentBody');
+  function renderQ() {
+    if (idx >= qs.length) {
+      body.innerHTML = `<div style="text-align:center;padding:16px;">
+        <div style="font-size:40px;">${correct >= 4 ? '🏆' : '🕵️'}</div>
+        <h3>You spotted ${correct}/${qs.length} correctly!</h3>
+        <p style="color:var(--muted);">Remember: if a deal sounds too good to be true, promises guaranteed riches, or pressures you to act secretly and fast — it's probably a scam.</p>
+      </div>`;
+      state.gamesWon.agent++;
+      addCoins(correct * 10);
+      addXP(correct * 8);
+      if (correct > state.highScores.agent) state.highScores.agent = correct;
+      saveState(); renderAll();
+      return;
+    }
+    document.getElementById('agentProgress').textContent = `Question ${idx+1} / ${qs.length}`;
+    const q = qs[idx];
+    body.innerHTML = `
+      <div class="agent-row">
+        <span style="font-size:24px;">💬</span>
+        <div style="flex:1;">${q.text}</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn success" id="realBtn" style="flex:1;">✅ Real Advice</button>
+        <button class="btn danger" id="scamBtn" style="flex:1;">🚨 Scam</button>
+      </div>
+      <div id="agentMsg" style="min-height:22px;margin-top:8px;font-weight:bold;"></div>
+    `;
+    const msg = document.getElementById('agentMsg');
+    function answer(pickedScam) {
+      document.getElementById('realBtn').disabled = true;
+      document.getElementById('scamBtn').disabled = true;
+      const right = pickedScam === q.scam;
+      if (right) { correct++; msg.style.color = 'var(--success)'; msg.textContent = '✅ Correct!'; }
+      else { msg.style.color = 'var(--danger)'; msg.textContent = `❌ Not quite — that was ${q.scam ? 'a scam' : 'real advice'}.`; }
+      setTimeout(() => { idx++; renderQ(); }, 900);
+    }
+    document.getElementById('realBtn').addEventListener('click', () => answer(false));
+    document.getElementById('scamBtn').addEventListener('click', () => answer(true));
+  }
+  renderQ();
+  activeGameCleanup = null;
+}
+
+/* ============================== GAME 4: MARKET RUNNER (canvas) ============================== */
+function startRunnerGame() {
+  gmTitle.textContent = '🏃 Market Runner';
+  gmBody.innerHTML = `
+    <p style="color:var(--muted); font-size:13px; margin-top:0;">Tap / click / press <b>Space</b> to jump! Dodge the 🐻 bear-market obstacles and grab 🪙 bull-market coins.</p>
+    <div class="game-score-row">
+      <span class="pill primary" id="rScore">Score: 0</span>
+      <span class="pill success" id="rCoins">Coins grabbed: 0</span>
+    </div>
+    <canvas id="runnerCanvas" width="560" height="220"></canvas>
+    <div class="runner-controls">
+      <button class="btn" id="rStart">Start Run</button>
+    </div>
+  `;
+  const canvas = document.getElementById('runnerCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('rScore');
+  const coinsEl = document.getElementById('rCoins');
+  const startBtn = document.getElementById('rStart');
+
+  const W = canvas.width, H = canvas.height;
+  const groundY = H - 30;
+  let running = false, rafId = null, frame = 0;
+  let player, obstacles, coins, speed, score, coinsGrabbed, spawnCooldown, coinCooldown;
+
+  function resetGame() {
+    player = { x: 60, y: groundY - 34, w: 30, h: 34, vy: 0, onGround: true, legPhase: 0 };
+    obstacles = [];
+    coins = [];
+    speed = 4.2;
+    score = 0;
+    coinsGrabbed = 0;
+    spawnCooldown = 60;
+    coinCooldown = 40;
+    frame = 0;
+  }
+
+  function jump() {
+    if (!running) return;
+    if (player.onGround) { player.vy = -9.5; player.onGround = false; }
+  }
+  canvas.addEventListener('pointerdown', jump);
+  function keyHandler(e) { if (e.code === 'Space') { e.preventDefault(); jump(); } }
+  window.addEventListener('keydown', keyHandler);
+
+  function drawGround() {
+    ctx.fillStyle = 'hsl(30,35%,28%)';
+    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.strokeStyle = 'hsl(45,80%,55%)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+  }
+
+  function drawPlayer() {
+    const { x, y, w, h } = player;
+    const legSwing = player.onGround ? Math.sin(player.legPhase) * 8 : 0;
+    ctx.save();
+    ctx.translate(x, y);
+    // legs
+    ctx.strokeStyle = '#2b2b40'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w*0.35, h*0.75); ctx.lineTo(w*0.35 + legSwing*0.3, h + 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.65, h*0.75); ctx.lineTo(w*0.65 - legSwing*0.3, h + 6); ctx.stroke();
+    // arms
+    ctx.beginPath(); ctx.moveTo(w*0.15, h*0.45); ctx.lineTo(w*0.15 - legSwing*0.4, h*0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.85, h*0.45); ctx.lineTo(w*0.85 + legSwing*0.4, h*0.7); ctx.stroke();
+    // body
+    ctx.fillStyle = '#ffcc33';
+    ctx.fillRect(w*0.15, h*0.3, w*0.7, h*0.45);
+    // head
+    ctx.beginPath();
+    ctx.fillStyle = '#ffdca8';
+    ctx.arc(w*0.5, h*0.18, w*0.28, 0, Math.PI*2);
+    ctx.fill();
+    // sunglasses (spy trader)
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(w*0.27, h*0.14, w*0.46, w*0.14);
+    ctx.restore();
+  }
+
+  function drawObstacle(o) {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.font = (o.h) + 'px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('🐻', o.w/2, o.h);
+    ctx.restore();
+  }
+  function drawCoin(c) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.font = '24px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🪙', 12, 12);
+    ctx.restore();
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function step() {
+    if (!running) return;
+    frame++;
+    ctx.clearRect(0, 0, W, H);
+    drawGround();
+
+    // physics
+    player.vy += 0.55;
+    player.y += player.vy;
+    if (player.y >= groundY - player.h) { player.y = groundY - player.h; player.vy = 0; player.onGround = true; }
+    if (player.onGround) player.legPhase += 0.35;
+
+    // spawn obstacles
+    spawnCooldown--;
+    if (spawnCooldown <= 0) {
+      obstacles.push({ x: W + 10, y: groundY - 32, w: 32, h: 32 });
+      spawnCooldown = Math.max(45 - Math.floor(speed*3), 28) + Math.random()*30;
+    }
+    // spawn coins
+    coinCooldown--;
+    if (coinCooldown <= 0) {
+      coins.push({ x: W + 10, y: groundY - 60 - Math.random()*50, w: 24, h: 24 });
+      coinCooldown = 55 + Math.random()*40;
+    }
+
+    // update + draw obstacles
+    obstacles.forEach(o => o.x -= speed);
+    obstacles = obstacles.filter(o => o.x > -40);
+    obstacles.forEach(drawObstacle);
+
+    // update + draw coins
+    coins.forEach(c => c.x -= speed);
+    coins = coins.filter(c => c.x > -30);
+    coins.forEach(drawCoin);
+
+    drawPlayer();
+
+    // collisions
+    const pBox = { x: player.x + 4, y: player.y + 4, w: player.w - 8, h: player.h - 4 };
+    for (const o of obstacles) {
+      const oBox = { x: o.x + 4, y: o.y + 4, w: o.w - 8, h: o.h - 8 };
+      if (rectsOverlap(pBox, oBox)) { gameOver(); return; }
+    }
+    coins = coins.filter(c => {
+      const cBox = { x: c.x, y: c.y, w: c.w, h: c.h };
+      if (rectsOverlap(pBox, cBox)) { coinsGrabbed++; score += 5; coinsEl.textContent = 'Coins grabbed: ' + coinsGrabbed; return false; }
+      return true;
+    });
+
+    score += 0.15;
+    speed = Math.min(9, 4.2 + score * 0.01);
+    scoreEl.textContent = 'Score: ' + Math.floor(score);
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function gameOver() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    ctx.fillStyle = 'rgba(10,12,30,0.75)';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('Run Over!', W/2, H/2 - 16);
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Score: ' + Math.floor(score) + '  •  Coins: ' + coinsGrabbed, W/2, H/2 + 12);
+    startBtn.disabled = false;
+    startBtn.textContent = 'Run Again';
+    const finalScore = Math.floor(score);
+    state.gamesWon.runner++;
+    addCoins(coinsGrabbed * 4 + Math.floor(finalScore / 10));
+    addXP(Math.floor(finalScore / 5) + coinsGrabbed * 2);
+    if (finalScore > state.highScores.runner) state.highScores.runner = finalScore;
+    saveState();
+    renderAll();
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (running) return;
+    resetGame();
+    running = true;
+    startBtn.disabled = true;
+    startBtn.textContent = 'Running...';
+    rafId = requestAnimationFrame(step);
+  });
+
+  activeGameCleanup = () => { running = false; cancelAnimationFrame(rafId); window.removeEventListener('keydown', keyHandler); };
+}
+
+/* ============================== INIT ============================== */
+renderAll();
+</script>
+</body>
+</html>
